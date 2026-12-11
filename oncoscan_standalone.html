@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>OncoScan — Breast Tissue Analysis</title>
+<meta name="claude:search" content="OncoScan is a breast cancer classifier demo. Enter 30 cell nucleus measurements or load a sample to get a benign or malignant prediction with probability and key contributing factors. Dark gold premium look. Based on the Wisconsin Diagnostic Breast Cancer dataset and logistic regression.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ee;--fg:#1c1a16;--mut:#6f6a5f;--card:rgba(255,255,255,.7);--line:rgba(0,0,0,.11);--gold:#8f6b1e;--g1:#f0d99b;--g2:#c9a24f;--in:#fff;--good:#1c8a62;--bad:#c2344f;--orb:.18;--on-gold:#1c1608}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07080d;--fg:#ecebe6;--mut:#9a9aa8;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--gold:#d8b878;--g1:#f3dfae;--g2:#b8934f;--in:rgba(0,0,0,.35);--good:#5fd3a6;--bad:#e0607a;--orb:.35}}
+:root[data-theme="dark"]{--bg:#07080d;--fg:#ecebe6;--mut:#9a9aa8;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--gold:#d8b878;--g1:#f3dfae;--g2:#b8934f;--in:rgba(0,0,0,.35);--good:#5fd3a6;--bad:#e0607a;--orb:.35}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;overflow-x:hidden;position:relative}
+body::before,body::after{content:"";position:fixed;width:460px;height:460px;border-radius:50%;filter:blur(120px);opacity:var(--orb);pointer-events:none;z-index:0}
+body::before{background:#6a3fb5;top:-140px;left:-120px}body::after{background:#b8883a;bottom:-150px;right:-100px}
+.w{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 20px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:24px 0}
+.brand{font:600 1.7rem 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em}.brand b{color:var(--gold)}
+.hero{text-align:center;padding:50px 0 20px}
+.eb{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h1{font:600 clamp(2.6rem,7vw,5rem)/1.02 'Cormorant Garamond',Georgia,serif;margin-bottom:18px}
+h1 em{background:linear-gradient(110deg,var(--gold),var(--g1) 50%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);max-width:620px;margin:0 auto;font-weight:300}
+.stats,.mets{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:34px}
+.s{padding:16px 28px;border:1px solid var(--line);border-radius:16px;background:var(--card);backdrop-filter:blur(14px);min-width:140px;flex:0 1 auto}
+.s b{display:block;font:600 2.1rem 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.s span{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.mets .s{flex:1;min-width:150px;padding:24px 12px}
+.work{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:start;margin-top:40px}
+.card{border:1px solid var(--line);border-radius:26px;background:var(--card);backdrop-filter:blur(20px);padding:30px}
+.hd{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h2{font:600 1.9rem 'Cormorant Garamond',Georgia,serif}.mut{color:var(--mut)}.sm{font-size:.8rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--g2);color:var(--gold);padding:8px 14px;border-radius:999px;font:500 .78rem Inter,sans-serif;cursor:pointer}
+.chip:hover{background:var(--line)}
+.tabs{display:inline-flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:999px;margin-bottom:16px;max-width:100%;overflow-x:auto}
+.tab{border:0;background:none;color:var(--mut);padding:9px 20px;border-radius:999px;font:500 .84rem Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--on-gold)}
+.pg{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:6px}.pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g1));transition:width .3s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.f{display:none;flex-direction:column;gap:5px}.f.on{display:flex}
+.f label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.f input{background:var(--in);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--fg);font:400 1rem Inter,sans-serif;outline:0;width:100%}
+.f input:focus{border-color:var(--g2);box-shadow:0 0 0 4px rgba(201,162,79,.16)}.f input.bad{border-color:var(--bad)}
+.f small{font-size:.68rem;color:var(--mut)}.f small.w2{color:var(--bad)}
+.go{width:100%;margin-top:22px;border:0;cursor:pointer;padding:16px;border-radius:999px;font:600 .95rem Inter,sans-serif;letter-spacing:.06em;color:var(--on-gold);background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 30px -10px rgba(201,162,79,.7)}
+.err{margin-top:12px;color:var(--bad);font-size:.88rem}
+.res{position:sticky;top:16px;min-height:480px;display:flex}.res>div{width:100%}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;height:100%;min-height:420px}
+.ph h3{font:600 1.6rem 'Cormorant Garamond',Georgia,serif}
+.ring0{width:140px;height:140px;border-radius:50%;border:2px dashed var(--g2);opacity:.6}
+.gauge{position:relative;width:210px;margin:4px auto}.gauge svg{width:100%;display:block}
+.tr{fill:none;stroke:var(--line);stroke-width:12}.arc{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:528;stroke-dashoffset:528;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
+.gt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gt b{font:600 3rem/1 'Cormorant Garamond',Georgia,serif}.gt small{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.vd{text-align:center;font:600 2.4rem 'Cormorant Garamond',Georgia,serif}.good{color:var(--good)}.badc{color:var(--bad)}
+.fh{margin:22px 0 10px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.fa{display:flex;justify-content:space-between;font-size:.8rem;margin-top:10px;gap:8px}.fa span:last-child{color:var(--mut);white-space:nowrap}
+.bar{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:0;border-radius:5px;transition:width 1s .3s}
+.up{background:var(--bad)}.dn{background:var(--good)}
+.sec{text-align:center;margin-top:80px}
+.warn{margin:60px auto 0;max-width:860px;padding:16px 18px;border-left:3px solid var(--g2);background:var(--card);border-radius:0 12px 12px 0;font-size:.92rem}
+.ft{text-align:center;padding:40px 0 30px;color:var(--mut);font-size:.8rem}
+@media(max-width:900px){.work{grid-template-columns:1fr}.res{position:static}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:22px 16px}}
+</style></head><body><div class="w">
+<div class="nav"><div class="brand"><b>◈</b> OncoScan</div><span class="mut sm">Educational demo</span></div>
+<section class="hero"><p class="eb">Precision Diagnostics · Machine Learning</p>
+<h1>Clarity from <em>every</em> cell.</h1>
+<p class="lead">A logistic-regression classifier trained on 569 fine-needle aspirate samples. Enter nuclear measurements and get an instant, explainable benign / malignant assessment.</p>
+<div class="stats" id="hs"></div></section>
+<main class="work">
+<section class="card"><div class="hd"><div><h2>Cell Nuclei Measurements</h2><p class="mut sm">30 computed features from a digitised image</p></div>
+<div class="chips"><button class="chip" id="lb">Load benign sample</button><button class="chip" id="lm">Load malignant sample</button><button class="chip" id="cl" style="border-color:var(--line);color:var(--mut)">Clear</button></div></div>
+<div class="tabs" id="tabs"></div><div class="pg"><i id="pb"></i></div><p class="mut sm" id="pt">0 / 30 fields filled</p>
+<div class="grid" id="grid"></div><button class="go" id="go">Analyze sample</button><p class="err" id="err" hidden></p></section>
+<aside class="card res"><div id="ph" class="ph"><div class="ring0"></div><h3>Awaiting measurements</h3><p class="mut">Fill in the values or load a sample, then run the analysis.</p></div>
+<div id="out" hidden><p class="eb" style="text-align:center">Assessment</p>
+<div class="gauge"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" class="tr"/><circle id="arc" cx="100" cy="100" r="84" class="arc" transform="rotate(-90 100 100)"/></svg>
+<div class="gt"><b id="pct">0%</b><small>malignancy probability</small></div></div>
+<div class="vd" id="vd"></div><p class="mut sm" style="text-align:center" id="cf"></p>
+<div class="fh">Key contributing factors</div><div id="fx"></div></div></aside></main>
+<section class="sec"><p class="eb">Model performance</p><h2>Held-out test results</h2><div class="mets" id="mt"></div></section>
+<p class="warn"><strong>Educational project only.</strong> This tool is not a medical device and must never replace evaluation by a qualified clinician. Discuss any health concern with a doctor. Data: Wisconsin Diagnostic Breast Cancer (UCI).</p>
+<div class="ft">© OncoScan · scikit-learn model, running fully in your browser</div></div>
+<script>
+const D={"mean":[14.12729,19.28965,91.96903,654.8891,0.09636028,0.104341,0.08879932,0.04891915,0.1811619,0.06279761,0.4051721,1.216853,2.866059,40.33708,0.007040979,0.02547814,0.03189372,0.01179614,0.0205423,0.003794904,16.26919,25.67722,107.2612,880.5831,0.1323686,0.254265,0.2721885,0.1146062,0.2900756,0.08394582],"scale":[3.520951,4.297255,24.27762,351.6048,0.01405176,0.05276633,0.07964973,0.03876873,0.02739018,0.007054156,0.2770689,0.5511634,2.020077,45.45101,0.002999878,0.01789244,0.03015952,0.006164861,0.008259104,0.002643745,4.828993,6.140854,33.573,568.8565,0.02281236,0.1571982,0.2084409,0.06567455,0.06181308,0.01804539],"coef":[0.3754573,0.3820306,0.360971,0.439469,0.1673764,-0.560707,0.8552955,0.9628493,-0.07631246,-0.3284581,1.289261,-0.2651165,0.6718954,0.9988609,0.2795086,-0.7440773,-0.1012066,0.3231449,-0.2950439,-0.6817462,1.026586,1.320556,0.8203967,0.994671,0.6657152,-0.05114225,0.8802231,0.9251752,0.8887113,0.4869904],"b":-0.2208861,"min":[6.981,9.71,43.79,143.5,0.05263,0.01938,0.0,0.0,0.106,0.04996,0.1115,0.3602,0.757,6.802,0.00171,0.00225,0.0,0.0,0.00788,0.00089,7.93,12.02,50.41,185.2,0.07117,0.02729,0.0,0.0,0.1565,0.05504],"max":[28.11,39.28,188.5,2501.0,0.1634,0.3454,0.4268,0.2012,0.304,0.09744,2.873,4.885,21.98,542.2,0.03113,0.1354,0.396,0.05279,0.07895,0.02984,36.04,49.54,251.2,4254.0,0.2226,1.058,1.252,0.291,0.6638,0.2075],"med":[13.37,18.84,86.24,551.1,0.09587,0.09263,0.06154,0.0335,0.1792,0.06154,0.3242,1.108,2.287,24.53,0.00638,0.02045,0.02589,0.01093,0.01873,0.00319,14.97,25.41,97.66,686.5,0.1313,0.2119,0.2267,0.09993,0.2822,0.08004],"sB":[12.2,17.39,78.18,458.4,0.09076,0.07529,0.03709,0.02344,0.1714,0.06154,0.2575,1.108,1.851,19.63,0.00653,0.01631,0.0184,0.00906,0.01909,0.00281,13.35,22.82,86.92,547.4,0.1254,0.1698,0.1412,0.07431,0.2687,0.07712],"sM":[17.325,21.46,114.2,932.0,0.1022,0.13235,0.15135,0.08628,0.1899,0.06158,0.5472,1.1025,3.6795,58.455,0.00621,0.02859,0.03713,0.0142,0.0177,0.00374,20.59,28.945,138.0,1303.0,0.14345,0.35635,0.4049,0.182,0.3103,0.0876],"m":{"accuracy":0.9649,"precision":0.975,"recall":0.9286,"f1":0.9512,"roc_auc":0.996}};
+const B=["radius","texture","perimeter","area","smoothness","compactness","concavity","concave points","symmetry","fractal dimension"],G=["mean","se","worst"],GN=["Mean","Standard Error","Worst"];
+const $=s=>document.querySelector(s),nm=i=>B[i%10],gp=i=>G[Math.floor(i/10)];
+const fm=n=>Math.abs(n)>=100?n.toFixed(1):Math.abs(n)>=1?n.toFixed(3):n.toPrecision(3);
+const pc=v=>(v*100).toFixed(1)+"%";
+const ins=[];
+$("#hs").innerHTML=[[pc(D.m.accuracy),"Test accuracy"],["30","Features"],["569","Samples"]].map(([v,k])=>`<div class="s"><b>${v}</b><span>${k}</span></div>`).join("");
+$("#mt").innerHTML=[["Accuracy",pc(D.m.accuracy)],["Precision",pc(D.m.precision)],["Recall",pc(D.m.recall)],["F1 score",pc(D.m.f1)],["ROC-AUC",D.m.roc_auc.toFixed(3)]].map(([k,v])=>`<div class="s"><b>${v}</b><span>${k}</span></div>`).join("");
+GN.forEach((n,k)=>{const b=document.createElement("button");b.className="tab"+(k?"":" on");b.textContent=n;b.onclick=()=>show(k);$("#tabs").appendChild(b)});
+for(let i=0;i<30;i++){const d=document.createElement("div");d.className="f"+(i<10?" on":"");d.dataset.g=Math.floor(i/10);
+d.innerHTML=`<label>${nm(i)}</label><input type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. ${fm(D.med[i])}"><small>typical range ${fm(D.min[i])} – ${fm(D.max[i])}</small>`;
+$("#grid").appendChild(d);const e=d.querySelector("input");e.oninput=()=>{prog();chk(i)};ins.push(e)}
+function show(k){document.querySelectorAll(".tab").forEach((t,j)=>t.classList.toggle("on",j==k));document.querySelectorAll(".f").forEach(f=>f.classList.toggle("on",f.dataset.g==k))}
+function prog(){const n=ins.filter(e=>e.value.trim()!=="").length;$("#pb").style.width=n/30*100+"%";$("#pt").textContent=n+" / 30 fields filled"}
+function chk(i){const e=ins[i],s=e.parentNode.querySelector("small"),v=parseFloat(e.value);
+const out=!isNaN(v)&&(v<D.min[i]*0.5||v>D.max[i]*1.5);s.className=out?"w2":"";
+s.textContent=out?`unusual value – dataset range ${fm(D.min[i])} – ${fm(D.max[i])}`:`typical range ${fm(D.min[i])} – ${fm(D.max[i])}`}
+function fill(a){a.forEach((v,i)=>{ins[i].value=v;chk(i);ins[i].classList.remove("bad")});prog();$("#err").hidden=true}
+$("#lb").onclick=()=>fill(D.sB);$("#lm").onclick=()=>fill(D.sM);
+$("#cl").onclick=()=>{ins.forEach((e,i)=>{e.value="";e.classList.remove("bad");chk(i)});prog();$("#out").hidden=true;$("#ph").hidden=false;$("#err").hidden=true};
+function predict(x){let l=D.b;const c=[];for(let i=0;i<30;i++){const t=(x[i]-D.mean[i])/D.scale[i]*D.coef[i];l+=t;c.push([i,t])}
+const p=1/(1+Math.exp(-l));c.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));return{p,c:c.slice(0,6)}}
+$("#go").onclick=()=>{const er=$("#err");er.hidden=true;const x=[],bad=[];
+ins.forEach((e,i)=>{const v=parseFloat(e.value);const ok=!isNaN(v)&&v>=0&&!(v===0&&D.min[i]>0);e.classList.toggle("bad",!ok);if(!ok)bad.push(i);x.push(v)});
+if(bad.length){er.textContent=`Please enter realistic, non-negative values. Problem fields: ${bad.slice(0,4).map(i=>nm(i)+" ("+gp(i)+")").join(", ")}${bad.length>4?" and "+(bad.length-4)+" more":""}.`;er.hidden=false;show(Math.floor(bad[0]/10));return}
+const r=predict(x),m=r.p>=.5;$("#ph").hidden=true;$("#out").hidden=false;
+const a=$("#arc");a.style.stroke=m?"var(--bad)":"var(--good)";a.style.strokeDashoffset=528;requestAnimationFrame(()=>requestAnimationFrame(()=>a.style.strokeDashoffset=528*(1-r.p)));
+$("#pct").textContent=pc(r.p);const v=$("#vd");v.textContent=m?"Malignant":"Benign";v.className="vd "+(m?"badc":"good");
+$("#cf").textContent="Model confidence "+pc(Math.max(r.p,1-r.p));const mx=Math.abs(r.c[0][1]);
+$("#fx").innerHTML=r.c.map(([i,t])=>`<div class="fa"><span>${nm(i)} · ${gp(i)}</span><span>${t>0?"↑ malignant":"↓ benign"}</span></div><div class="bar"><i class="${t>0?"up":"dn"}" data-w="${Math.abs(t)/mx*100}"></i></div>`).join("");
+setTimeout(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"),60);
+if(innerWidth<900)$("#out").scrollIntoView({behavior:"smooth"})};
+</script></body></html>
